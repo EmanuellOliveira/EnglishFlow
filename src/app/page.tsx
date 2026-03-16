@@ -1,65 +1,158 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { BookOpen, RotateCcw, Zap, PenLine, TrendingUp, Target } from 'lucide-react';
+
+interface Stats {
+  totalCards: number;
+  dueCards: number;
+  totalReviews: number;
+  accuracy: number;
+  writingEntries: number;
+}
+
+export default function DashboardPage() {
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/stats')
+      .then((r) => r.json())
+      .then(setStats)
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="loading-screen">
+        <div className="spinner"></div>
+        <p style={{ color: 'var(--text-muted)' }}>Carregando...</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="fade-in">
+      <div className="page-header">
+        <h2>Painel</h2>
+        <p>Visão geral do seu progresso de estudos</p>
+      </div>
+
+      <div className="stat-grid">
+        <div className="stat-card">
+          <span className="stat-label">Total de Cartões</span>
+          <span className="stat-value">{stats?.totalCards ?? 0}</span>
+          <span className="stat-sub">na sua coleção</span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="stat-card">
+          <span className="stat-label">Para Revisar</span>
+          <span className="stat-value">{stats?.dueCards ?? 0}</span>
+          <span className="stat-sub">cartões pendentes agora</span>
         </div>
-      </main>
+        <div className="stat-card">
+          <span className="stat-label">Revisões Feitas</span>
+          <span className="stat-value">{stats?.totalReviews ?? 0}</span>
+          <span className="stat-sub">no total</span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-label">Taxa de Acerto</span>
+          <span className="stat-value">{stats?.accuracy ?? 0}%</span>
+          <span className="stat-sub">últimas 50 revisões</span>
+        </div>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
+        <Link href="/review" style={{ textDecoration: 'none' }}>
+          <div className="card-panel" style={{ display: 'flex', alignItems: 'center', gap: '16px', cursor: 'pointer' }}>
+            <div style={{
+              width: 48, height: 48, borderRadius: 'var(--radius-sm)',
+              background: 'var(--accent-glow)', display: 'flex',
+              alignItems: 'center', justifyContent: 'center'
+            }}>
+              <RotateCcw size={24} color="var(--accent-secondary)" />
+            </div>
+            <div>
+              <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 4 }}>Revisar Agora</h3>
+              <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+                {stats?.dueCards ? `${stats.dueCards} cartões esperando` : 'Nenhum pendente'}
+              </p>
+            </div>
+          </div>
+        </Link>
+
+        <Link href="/drill" style={{ textDecoration: 'none' }}>
+          <div className="card-panel" style={{ display: 'flex', alignItems: 'center', gap: '16px', cursor: 'pointer' }}>
+            <div style={{
+              width: 48, height: 48, borderRadius: 'var(--radius-sm)',
+              background: 'rgba(251, 191, 36, 0.12)', display: 'flex',
+              alignItems: 'center', justifyContent: 'center'
+            }}>
+              <Zap size={24} color="var(--warning)" />
+            </div>
+            <div>
+              <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 4 }}>Treino Diário</h3>
+              <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Sessão rápida de 10 frases</p>
+            </div>
+          </div>
+        </Link>
+
+        <Link href="/writing" style={{ textDecoration: 'none' }}>
+          <div className="card-panel" style={{ display: 'flex', alignItems: 'center', gap: '16px', cursor: 'pointer' }}>
+            <div style={{
+              width: 48, height: 48, borderRadius: 'var(--radius-sm)',
+              background: 'rgba(52, 211, 153, 0.12)', display: 'flex',
+              alignItems: 'center', justifyContent: 'center'
+            }}>
+              <PenLine size={24} color="var(--success)" />
+            </div>
+            <div>
+              <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 4 }}>Praticar Escrita</h3>
+              <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Escreva e receba correções</p>
+            </div>
+          </div>
+        </Link>
+
+        <Link href="/cards" style={{ textDecoration: 'none' }}>
+          <div className="card-panel" style={{ display: 'flex', alignItems: 'center', gap: '16px', cursor: 'pointer' }}>
+            <div style={{
+              width: 48, height: 48, borderRadius: 'var(--radius-sm)',
+              background: 'rgba(129, 140, 248, 0.12)', display: 'flex',
+              alignItems: 'center', justifyContent: 'center'
+            }}>
+              <BookOpen size={24} color="var(--accent-secondary)" />
+            </div>
+            <div>
+              <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 4 }}>Meus Cartões</h3>
+              <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>{stats?.totalCards ?? 0} cartões na coleção</p>
+            </div>
+          </div>
+        </Link>
+      </div>
+
+      {stats && stats.totalReviews > 0 && (
+        <div className="card-panel" style={{ marginTop: 24 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+            <TrendingUp size={20} color="var(--accent-secondary)" />
+            <h3 style={{ fontSize: 16, fontWeight: 600 }}>Resumo Rápido</h3>
+          </div>
+          <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Target size={16} color="var(--success)" />
+              <span style={{ fontSize: 14, color: 'var(--text-secondary)' }}>
+                Precisão de <strong style={{ color: 'var(--success)' }}>{stats.accuracy}%</strong> nas últimas revisões
+              </span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <PenLine size={16} color="var(--accent-secondary)" />
+              <span style={{ fontSize: 14, color: 'var(--text-secondary)' }}>
+                <strong>{stats.writingEntries}</strong> textos escritos
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

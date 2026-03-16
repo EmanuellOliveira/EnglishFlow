@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Card {
+  id           String    @id @default(cuid())
+  front        String    // texto em inglês
+  back         String    // tradução/explicação pt-BR
+  example      String?   // frase exemplo em inglês
+  tags         String?   // tags separadas por vírgula
+  nextReviewAt DateTime  @default(now())
+  intervalDays Float     @default(1)
+  ease         Float     @default(2.5)
+  lastReviewAt DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  reviews      Review[]
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  cardId     String
+  card       Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  correct    Boolean
+  reviewedAt DateTime @default(now())
+}
+
+model WritingEntry {
+  id            String   @id @default(cuid())
+  originalText  String
+  correctedText String?
+  notes         String?  // JSON array de correções
+  createdAt     DateTime @default(now())
+}

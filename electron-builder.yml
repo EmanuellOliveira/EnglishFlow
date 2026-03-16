@@ -1,0 +1,28 @@
+appId: com.englishflow.app
+productName: EnglishFlow
+copyright: Copyright © 2026
+directories:
+  output: dist-build
+  buildResources: build
+files:
+  - dist-electron/**/*
+  - .next/standalone/**/*
+  - .next/static/**/*
+  - public/**/*
+  - dev.db
+  - package.json
+  - node_modules/better-sqlite3/**/*
+  - node_modules/@prisma/client/**/*
+  - node_modules/@prisma/adapter-better-sqlite3/**/*
+win:
+  target: nsis
+  artifactName: "${productName}-Setup-${version}.${ext}"
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+publish:
+  provider: github
+  owner: EmanuellOliveira
+  repo: EnglishFlow
